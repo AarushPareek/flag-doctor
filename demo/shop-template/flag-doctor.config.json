@@ -1,0 +1,32 @@
+{
+  "environment": "Production",
+  "wrapper": "flags.js",
+  "fallbacks": "flag-fallbacks.js",
+  "snapshot": "flagsmith.offline.json",
+  "sourceDirs": [
+    "."
+  ],
+  "personas": [
+    {
+      "id": "olivia",
+      "traits": {
+        "role": "customer",
+        "plan": "free"
+      }
+    },
+    {
+      "id": "james",
+      "traits": {
+        "role": "customer",
+        "plan": "pro"
+      }
+    },
+    {
+      "id": "harriet",
+      "traits": {
+        "role": "admin",
+        "plan": "free"
+      }
+    }
+  ]
+}
