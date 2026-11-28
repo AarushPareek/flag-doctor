@@ -130,7 +130,7 @@ Measured in Claude Code on the demo repo, for one full run (scan, approval, fix,
 | | Full session | Flag Doctor's own work |
 |---|---|---|
 | Model | Opus starts the session; the skill runs on Haiku | Haiku |
-| Requests | 4 | 3 |
+| Requests | 4 | — |
 | Output tokens | 1.3k | 1.0k |
 | Cost | $0.19 | **$0.005** |
 
@@ -199,15 +199,20 @@ tokens per request in our tests).
 The repo includes **Marlow**, a small coffee shop (Express + `@flagsmith/nodejs`)
 with five planted outage traps, and tools to reset it between takes.
 
+Work in the folder that contains this repo (it holds `flagsmith.json` and,
+later, `shop-live`):
+
 ```bash
-node demo/setup-flagsmith.mjs     # creates the 7 demo flags, 2 segments, 2 overrides
-node demo/seed-history.mjs        # builds ../shop-live with a demo git history
-cd ../shop-live && npm install
+flagsmith init --create-project "Flag Doctor Demo"   # once, in the parent folder
+flagsmith environment create Production              # if init made only Development
+node flag-doctor/demo/setup-flagsmith.mjs     # creates the 7 demo flags, 2 segments, 2 overrides
+node flag-doctor/demo/seed-history.mjs        # builds shop-live with a demo git history
+cd shop-live && npm install
 npm start                         # normal mode:  http://localhost:3000/status
 npm run outage                    # Flagsmith unreachable: watch the traps go off
 ```
 
-`demo/reset.mjs` puts everything back (`--to after-fix` applies the fix without
+`flag-doctor/demo/reset.mjs` puts everything back (`--to after-fix` applies the fix without
 AI, `--check` confirms the state before recording).
 
 Every page has a flag inspector showing which flags it read and where the answer
