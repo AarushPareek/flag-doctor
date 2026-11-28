@@ -3,31 +3,82 @@
 **An Agent Skill that makes every Flagsmith feature flag outage-safe.**
 Toggle Wars · Track 04: Flagsmith Agent Skills
 
-Tell your coding agent *"make our flags outage-safe"*. Flag Doctor finds every
-flag, works out what each one is for, fixes the value your code falls back to
-when Flagsmith can't be reached, saves an offline snapshot, documents every flag
-inside Flagsmith, and then **proves** the result with a simulated outage.
-
-> Demo video: _link added after recording_
+Demo video: (placeholder)
 
 ---
 
-## The problem
+## In one sentence
 
-When Flagsmith is unreachable, your SDK uses the fallback values in your code.
-Most teams set those once and forget them, and copying today's production value
-is not safe either:
+Flag Doctor finds every feature flag, learns who made it and why, works out the
+safe backup value for each type of flag, waits for a human to approve, fixes the
+code and saves an offline snapshot, documents every flag inside Flagsmith, and
+proves it all works with a simulated outage, so that the day Flagsmith is
+unreachable, your users don't notice.
 
-- `admin_panel` is ON for the *admins* segment. Copy "ON" into the fallback and,
-  during an outage, **every user gets the admin panel**.
-- `disable_payments` is a kill switch. A fallback of ON **pauses all payments**
-  the moment Flagsmith goes down.
-- `new_checkout` is at 100% and the old checkout was deleted. A fallback of OFF
-  sends everyone to **dead code**.
+## How it works, from the ground up
 
-Flag Doctor picks each fallback by the flag's **type**, not by its current
-value. Permission and paid flags fail closed. Kill switches stay off.
-Experiments fall back to control. Releases match production.
+### Feature flags and fallbacks
+
+A **feature flag** is a switch for a feature. Your code asks Flagsmith *"is
+`admin_panel` on for this user?"* and shows or hides the feature based on the
+answer. Flags can be ON for a **segment** only (for example, users whose role is
+`admin`) or split users into an **experiment** (half see £12, half see £6).
+
+If the app cannot reach Flagsmith (an outage, a network problem, an expired
+key), the SDK still needs an answer, so it uses the **fallback values** written
+in your code. Most teams write those once and never look at them again.
+
+### Why wrong fallbacks are dangerous
+
+| Flag | Fallback in code | What happens during an outage |
+|---|---|---|
+| `admin_panel` (ON for admins only) | ON | Every customer can open the admin panel |
+| `disable_payments` (kill switch) | ON | Nobody can pay |
+| `new_checkout` (100% rolled out, old checkout deleted) | OFF | The app runs deleted code and crashes |
+| `pricing_test` (£12 control vs £6 variant) | £6 | Everyone gets half price |
+| `pro_export` (paid plan only) | ON | Free users get a paid feature |
+
+### Why copying the live value is not enough
+
+`admin_panel`'s live value is *"ON for admins, OFF for everyone else"*. A
+fallback cannot know who is an admin, because that is exactly the information
+lost in an outage, so it must give one answer to everyone. Copy "ON" and
+everyone becomes an admin.
+
+So Flag Doctor chooses each fallback by the flag's **type**:
+
+| Type | How it is detected | Safe fallback |
+|---|---|---|
+| Permission | Override on a role, email or group segment | OFF (fail closed) |
+| Paid | Override on a plan or tier segment | OFF (fail closed) |
+| Kill switch | Name like `disable_`, `kill_`, `pause_` | OFF (normal operation) |
+| Experiment | Has variants | The control value |
+| Release | No overrides | Same as production |
+
+### Three layers of protection
+
+After Flag Doctor runs, the app answers every flag from the first source that works:
+
+1. **Live Flagsmith**, on a normal day.
+2. **The offline snapshot** (`flagsmith.offline.json`), a saved copy of
+   Flagsmith's real rules. Every user gets exactly what live Flagsmith would
+   give them, segments and experiments included.
+3. **The fixed fallbacks**, if the snapshot is missing too. Safe for everyone:
+   permission and paid features closed, payments on, control prices.
+
+### When to run it
+
+Run Flag Doctor **before** an outage, on a normal day, like a fire drill. It
+needs Flagsmith reachable to read the flags and write the notes. What it leaves
+behind (safe fallbacks and a snapshot) is what protects you when Flagsmith is
+unreachable later.
+
+### Who does what
+
+The **scripts do the work; the agent follows a short recipe.** `SKILL.md` tells
+the agent which two commands to run, to show the risk table, and to stop until a
+human types the approval code. Rules, not AI, classify the flags, so results
+are the same every run, cheap in tokens, and the safety checks cannot be skipped.
 
 ## What it does
 
@@ -61,6 +112,73 @@ And after you type the code:
 apply: branch flag-doctor/outage-safe (2 commits: 5 fallbacks fixed, snapshot flagsmith.offline.json) · 7 Flagsmith descriptions written · live flag states untouched
 PROVE: 3 personas × 7 flags × 2 outage scenarios -> 42/42 PASS
 ```
+
+## Example: a week at Marlow
+
+Marlow is the small London coffee shop included in this repo. It has three
+users and eight flags, each with a planted mistake.
+
+| User | Role | Plan |
+|---|---|---|
+| Olivia | customer | free |
+| James | customer | pro (Club member) |
+| Harriet | admin | free |
+
+### Monday: Harriet runs Flag Doctor
+
+Harriet opens Claude Code in the shop's repo and types
+`/flag-doctor make our flags outage-safe`.
+
+1. **Inventory.** Flag Doctor reads Flagsmith and the code. It finds 7 flags in
+   Flagsmith and 7 in the code. `old_banner` is in Flagsmith but no longer used
+   (dead). `search_v2` is used in the code but was never created in Flagsmith
+   (missing).
+2. **Census.** From git history it learns who added each flag and why:
+   `admin_panel` came from Priya in March, `disable_payments` from Tom in April,
+   `pricing_test` from Sam in July.
+3. **Diagnose.** It classifies every flag and compares the code's fallback with
+   the safe one:
+
+   | Flag | Type | Fallback now | Safe fallback | Risk |
+   |---|---|---|---|---|
+   | `admin_panel` | permission | ON | OFF | Critical: every customer becomes admin |
+   | `disable_payments` | kill switch | ON | OFF | Critical: all payments stop |
+   | `new_checkout` | release | OFF | ON | Critical: the basket crashes |
+   | `pricing_test` | experiment | £6 | £12 | High: everyone gets half price |
+   | `pro_export` | paid | ON | OFF | High: free users get it |
+   | `search_v2` | missing | OFF | OFF | Medium: create it in Flagsmith |
+   | `dark_mode` | release | OFF | OFF | OK |
+   | `old_banner` | dead | none | none | Archive later |
+
+4. **Approve.** The agent shows this table with an approval code and stops.
+   Harriet types an old code by mistake and Flag Doctor refuses it. She types
+   the current code and only then does anything change.
+5. **Apply.** On a new branch, `flag-doctor/outage-safe`, it fixes the five
+   wrong fallbacks, saves the offline snapshot, and writes a note on every flag
+   in Flagsmith, for example *"permission - owner Priya - fallback OFF (fail
+   closed) - added 2026-03-12"*. No live flag is switched.
+6. **Prove.** It simulates an outage and checks every flag for Olivia, James
+   and Harriet, with the snapshot and without it: 42 checks, 42 passed.
+
+The whole run cost about $0.19 in AI usage.
+
+### Friday: Flagsmith is unreachable for an hour
+
+- Olivia opens the admin page. The shop reads the snapshot, sees she is not an
+  admin, and shows *Staff only*.
+- Harriet opens the same page. The snapshot knows she is an admin, so she gets in.
+- James downloads his order history, because the snapshot knows he pays.
+- Everyone can pay, the new basket works, and the Club price stays £12.
+- The flag inspector at the bottom of each page turns blue: *Offline snapshot*.
+
+If the snapshot file had been lost as well, the shop would use the fixed
+fallbacks: the admin panel closed to everyone, payments on, £12. Harriet would
+be locked out of admin for an hour, but no customer would get in.
+
+### Changing her mind
+
+`undo.mjs` puts every Flagsmith description back, and deleting the branch
+removes the code changes. Nothing else was touched.
 
 ## Setup
 
