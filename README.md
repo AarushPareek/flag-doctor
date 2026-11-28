@@ -321,10 +321,12 @@ Work in the folder that contains this repo (it holds `flagsmith.json` and,
 later, `shop-live`):
 
 ```bash
+git clone https://github.com/AarushPareek/flag-doctor.git
 flagsmith init --create-project "Flag Doctor Demo"   # once, in the parent folder
 flagsmith environment create Production              # if init made only Development
+flagsmith environment key create Production --name demo-shop --json > server-key.json   # server-side SDK key (kept outside the repo)
 node flag-doctor/demo/setup-flagsmith.mjs     # creates the 7 demo flags, 2 segments, 2 overrides
-node flag-doctor/demo/seed-history.mjs        # builds shop-live with a demo git history
+node flag-doctor/demo/seed-history.mjs        # builds shop-live with a demo git history and its .env
 cd shop-live && npm install
 npm start                         # normal mode:  http://localhost:3000/status
 npm run outage                    # Flagsmith unreachable: watch the traps go off

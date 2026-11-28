@@ -54,7 +54,7 @@ same client. Use two clients: a live one with the default handler, and an
 ```js
 const { createFlags } = require('./flags.js');
 const flags = createFlags({ outage: true, snapshotPath });   // snapshotPath null = none
-const f = await flags.forUser({ id: 'alice', role: 'customer', plan: 'free' });
+const f = await flags.forUser({ id: 'olivia', role: 'customer', plan: 'free' });
 f.source;                     // 'flagsmith' | 'snapshot' | 'fallbacks'
 f.isFeatureEnabled('name');   // boolean
 f.getFeatureValue('name');    // value or null

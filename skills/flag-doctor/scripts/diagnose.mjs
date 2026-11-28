@@ -113,5 +113,5 @@ for (const p of plan) {
   console.log(`${TAG[p.risk]} ${p.name.padEnd(18)} ${p.type.padEnd(11)} ${what}${owner}`);
 }
 const unknown = plan.filter((p) => p.type === 'unknown').map((p) => p.name);
-console.log(`unknown: ${unknown.length ? unknown.join(', ') + ' (decide with --set <flag>=<type>)' : 'none'} · approval code: ${code}`);
+console.log(`unknown: ${unknown.length ? unknown.join(', ') + ' (decide with scan.mjs --set <flag>=<type>)' : 'none'} · approval code: ${code}`);
 if (!facts.fallbacks) console.log(`note: no fallbacks file ${facts.fallbacksFile}; apply will create it`);

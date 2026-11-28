@@ -70,7 +70,7 @@ Each error ends with a `fix:` line. Do what it says, or relay it to the human.
   "snapshot": "flagsmith.offline.json",
   "wrapper": "flags.js",
   "sourceDirs": ["."],
-  "personas": [{ "id": "alice", "traits": { "role": "customer", "plan": "free" } }]
+  "personas": [{ "id": "olivia", "traits": { "role": "customer", "plan": "free" } }]
 }
 ```
 

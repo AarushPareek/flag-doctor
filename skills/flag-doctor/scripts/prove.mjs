@@ -14,7 +14,7 @@ import { REPO, cli, fail, load, loadConfig, onOff, save } from './lib.mjs';
 const cfg = loadConfig();
 const plan = load('plan.json', 'run diagnose.mjs first');
 const facts = load('facts.json', 'run inventory.mjs first');
-if (!cfg.personas?.length) fail('no personas in flag-doctor.config.json', 'add personas: [{ "id": "alice", "traits": { "role": "customer" } }]');
+if (!cfg.personas?.length) fail('no personas in flag-doctor.config.json', 'add personas: [{ "id": "olivia", "traits": { "role": "customer" } }]');
 if (!cfg.wrapper) fail('no "wrapper" in flag-doctor.config.json', 'prove needs the app wrapper (createFlags/forUser), see references/sdk-patterns.md');
 
 const snapshotPath = join(REPO, cfg.snapshot);
