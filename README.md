@@ -3,7 +3,7 @@
 **An Agent Skill that makes every Flagsmith feature flag outage-safe.**
 Toggle Wars · Track 04: Flagsmith Agent Skills
 
-Demo video: (placeholder)
+Demo video: https://youtu.be/B-DrQG177KA
 
 ---
 
